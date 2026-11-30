@@ -80,6 +80,9 @@ class WCS_Layout_Package {
 					foreach ( $dimension as $side ) {
 						$this->require_true( is_array( $side ) && is_string( $side['key'] ?? null ) && is_string( $side['label'] ?? null ) && is_numeric( $side['min'] ?? null ) && is_numeric( $side['max'] ?? null ) && $side['min'] >= 0 && $side['max'] >= $side['min'], __( 'Invalid side measurement range.', 'woo-spiegelloft-configurator' ) );
 						$this->require_true( ! isset( $side['step'] ) || ( is_numeric( $side['step'] ) && is_finite( (float) $side['step'] ) && (float) $side['step'] > 0 ), __( 'Invalid side measurement step.', 'woo-spiegelloft-configurator' ) );
+						if ( isset( $side['default'] ) && '' !== $side['default'] ) {
+							$this->require_true( is_numeric( $side['default'] ) && is_finite( (float) $side['default'] ) && abs( WCS_Template::measurement_default( $side ) - (float) $side['default'] ) < 1e-7, __( 'Invalid side measurement default value. Use a value within Min and Max that matches Step.', 'woo-spiegelloft-configurator' ) );
+						}
 					}
 				} else {
 					$this->require_true( 'measurement_mode' === $key ? in_array( $dimension, array( 'standard', 'sidewise' ), true ) : ( is_numeric( $dimension ) && $dimension >= 0 ), __( 'Invalid dimension setting.', 'woo-spiegelloft-configurator' ) );

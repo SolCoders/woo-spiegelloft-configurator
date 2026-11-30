@@ -70,12 +70,16 @@ if ( '' === $template_slug || 'auto-draft' === $template_slug ) {
 						<label><?php esc_html_e( 'Step', 'woo-spiegelloft-configurator' ); ?>
 							<input type="number" name="wcs_side_measurements[<?php echo esc_attr( (string) $index ); ?>][step]" value="<?php echo esc_attr( (string) WCS_Template::measurement_step( $side['step'] ?? 1 ) ); ?>" min="0" step="any" required>
 						</label>
+						<label><?php esc_html_e( 'Default value', 'woo-spiegelloft-configurator' ); ?>
+							<input type="number" class="wcs-side-default" name="wcs_side_measurements[<?php echo esc_attr( (string) $index ); ?>][default]" value="<?php echo esc_attr( isset( $side['default'] ) && '' !== $side['default'] ? (string) WCS_Template::measurement_default( $side ) : '' ); ?>" placeholder="<?php echo esc_attr( (string) ( $side['min'] ?? 400 ) ); ?>" min="<?php echo esc_attr( (string) ( $side['min'] ?? 400 ) ); ?>" max="<?php echo esc_attr( (string) ( $side['max'] ?? 2500 ) ); ?>" step="<?php echo esc_attr( (string) WCS_Template::measurement_step( $side['step'] ?? 1 ) ); ?>" aria-describedby="wcs-side-default-help">
+						</label>
 						<button type="button" class="button wcs-side-add"><?php esc_html_e( 'Add', 'woo-spiegelloft-configurator' ); ?></button>
 						<button type="button" class="button wcs-side-remove"><?php esc_html_e( 'Remove', 'woo-spiegelloft-configurator' ); ?></button>
 					</div>
 				<?php endforeach; ?>
 			</div>
 		</div>
+		<p class="description" id="wcs-side-default-help"><?php esc_html_e( 'Leave Default value blank to use Min as the starting size.', 'woo-spiegelloft-configurator' ); ?></p>
 	</fieldset>
 
 	<fieldset class="wcs-edge-override">

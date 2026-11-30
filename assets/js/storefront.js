@@ -161,12 +161,14 @@
 	function schedulePopupHide($error, errorSeconds) {
 		window.clearTimeout($error.data('wcsPopupTimer'));
 		var seconds = Number(errorSeconds);
-		var delay = errorSeconds !== undefined && isFinite(seconds) && seconds >= 0 ? seconds * 1000 : 3200;
-		if (delay > 0) {
-			$error.data('wcsPopupTimer', window.setTimeout(function () {
-				$error.prop('hidden', true);
-			}, Math.min(delay, 2147483647)));
-		}
+		var delay = errorSeconds !== undefined && isFinite(seconds) && seconds > 0 ? Math.min(seconds * 1000, 4000) : 3200;
+		var now = Date.now();
+		// Repeated validation must not extend an already visible popup's lifetime.
+		var deadline = Math.min($error.data('wcsPopupDeadline') || now + 4000, now + delay);
+		$error.data('wcsPopupDeadline', deadline);
+		$error.data('wcsPopupTimer', window.setTimeout(function () {
+			$error.prop('hidden', true).removeData('wcsPopupTimer wcsPopupDeadline');
+		}, Math.max(0, deadline - now)));
 	}
 
 	function showDimensionRangeError($input, message, errorSeconds) {
@@ -189,7 +191,7 @@
 			return !type || $(this).attr('data-wcs-popup-type') === type;
 		}).each(function () {
 			window.clearTimeout($(this).data('wcsPopupTimer'));
-			$(this).prop('hidden', true);
+			$(this).prop('hidden', true).removeData('wcsPopupTimer wcsPopupDeadline');
 		});
 	}
 

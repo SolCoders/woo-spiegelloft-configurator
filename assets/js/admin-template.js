@@ -65,6 +65,7 @@
 			'<label>Min<input type="number" name="wcs_side_measurements[0][min]" value="400" min="0"></label>' +
 			'<label>Max<input type="number" name="wcs_side_measurements[0][max]" value="2500" min="0"></label>' +
 			'<label>Step<input type="number" name="wcs_side_measurements[0][step]" value="1" min="0" step="any" required></label>' +
+			'<label>Default value<input type="number" class="wcs-side-default" name="wcs_side_measurements[0][default]" placeholder="400" min="400" max="2500" step="1" aria-describedby="wcs-side-default-help"></label>' +
 			'<button type="button" class="button wcs-side-add">Add</button>' +
 			'<button type="button" class="button wcs-side-remove">Remove</button>' +
 			'</div>');
@@ -76,6 +77,7 @@
 			$row.find('.wcs-side-label').val('');
 			$row.find('.wcs-side-key').val('');
 			$row.find('input[name$="[step]"]').val('1');
+			$row.find('.wcs-side-default').val('');
 			$row.removeAttr('data-pricing-id');
 			$row.find('.wcs-side-remove').prop('disabled', false);
 		}
@@ -83,12 +85,25 @@
 		return $row;
 	}
 
+	function syncMeasurementDefault($row) {
+		var min = $row.find('input[name$="[min]"]').val();
+		var max = $row.find('input[name$="[max]"]').val();
+		var step = Number($row.find('input[name$="[step]"]').val());
+		$row.find('.wcs-side-default').attr({ placeholder: min, min: min, max: max, step: isFinite(step) && step > 0 ? step : 1 });
+	}
+
 	function bindSideMeasurements() {
 		reindexSideMeasurements();
+		$('.wcs-side-row').each(function () { syncMeasurementDefault($(this)); });
+		$(document).on('input change', '.wcs-side-row input[name$="[min]"], .wcs-side-row input[name$="[max]"], .wcs-side-row input[name$="[step]"]', function () {
+			syncMeasurementDefault($(this).closest('.wcs-side-row'));
+		});
 		$(document).on('click', '.wcs-side-add', function (e) {
 			e.preventDefault();
 			var $row = $(this).closest('.wcs-side-row');
-			$row.after(buildSideMeasurementRow($row));
+			var $newRow = buildSideMeasurementRow($row);
+			$row.after($newRow);
+			syncMeasurementDefault($newRow);
 			reindexSideMeasurements();
 			refreshRuleMeasurementOptions();
 		});

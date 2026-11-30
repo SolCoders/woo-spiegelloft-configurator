@@ -54,11 +54,12 @@ foreach ( $steps as $step ) {
 						<div class="wcs-size-side-pair">
 						<?php foreach ( $side_group as $side ) : ?>
 						<?php
-						$side_label = (string) ( $side['label'] ?? '' );
-						$side_key   = sanitize_title( (string) ( $side['key'] ?? $side_label ) );
-						$side_min   = (int) ( $side['min'] ?? $side['min_width'] ?? $side['min_height'] ?? 400 );
-						$side_max   = (int) ( $side['max'] ?? $side['max_width'] ?? $side['max_height'] ?? 2500 );
-						$side_step  = WCS_Template::measurement_step( $side['step'] ?? 1 );
+						$side_label   = (string) ( $side['label'] ?? '' );
+						$side_key     = sanitize_title( (string) ( $side['key'] ?? $side_label ) );
+						$side_min     = (int) ( $side['min'] ?? $side['min_width'] ?? $side['min_height'] ?? 400 );
+						$side_max     = (int) ( $side['max'] ?? $side['max_width'] ?? $side['max_height'] ?? 2500 );
+						$side_step    = WCS_Template::measurement_step( $side['step'] ?? 1 );
+						$side_default = WCS_Template::measurement_default( $side );
 						if ( '' === $side_label || '' === $side_key ) {
 							continue;
 						}
@@ -72,7 +73,7 @@ foreach ( $steps as $step ) {
 							</span>
 							<span class="wcs-size-control">
 								<button type="button" class="wcs-size-step wcs-size-step--minus" data-step="-1" aria-label="<?php esc_attr_e( 'Wert verringern', 'woo-spiegelloft-configurator' ); ?>">-</button>
-								<input type="number" class="wcs-dimension-input" data-key="<?php echo esc_attr( 'side_' . str_replace( '-', '_', $side_key ) ); ?>" data-label="<?php echo esc_attr( $side_label ); ?>" min="<?php echo esc_attr( (string) $side_min ); ?>" max="<?php echo esc_attr( (string) $side_max ); ?>" step="<?php echo esc_attr( (string) $side_step ); ?>" value="<?php echo esc_attr( (string) $side_min ); ?>">
+								<input type="number" class="wcs-dimension-input" data-key="<?php echo esc_attr( 'side_' . str_replace( '-', '_', $side_key ) ); ?>" data-label="<?php echo esc_attr( $side_label ); ?>" min="<?php echo esc_attr( (string) $side_min ); ?>" max="<?php echo esc_attr( (string) $side_max ); ?>" step="<?php echo esc_attr( (string) $side_step ); ?>" value="<?php echo esc_attr( (string) $side_default ); ?>">
 								<em><?php esc_html_e( 'mm', 'woo-spiegelloft-configurator' ); ?></em>
 								<button type="button" class="wcs-size-step wcs-size-step--plus" data-step="1" aria-label="<?php esc_attr_e( 'Wert erhöhen', 'woo-spiegelloft-configurator' ); ?>">+</button>
 							</span>

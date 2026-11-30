@@ -233,11 +233,12 @@ class WCS_Template {
 					continue;
 				}
 				$sides[] = array(
-					'label' => $label,
-					'key'   => $key,
-					'min'   => absint( $side['min'] ?? $side['min_width'] ?? $side['min_height'] ?? 400 ),
-					'max'   => absint( $side['max'] ?? $side['max_width'] ?? $side['max_height'] ?? 2500 ),
-					'step'  => self::measurement_step( $side['step'] ?? 1 ),
+					'label'   => $label,
+					'key'     => $key,
+					'min'     => absint( $side['min'] ?? $side['min_width'] ?? $side['min_height'] ?? 400 ),
+					'max'     => absint( $side['max'] ?? $side['max_width'] ?? $side['max_height'] ?? 2500 ),
+					'step'    => self::measurement_step( $side['step'] ?? 1 ),
+					'default' => isset( $side['default'] ) && '' !== $side['default'] ? self::measurement_default( $side ) : null,
 				);
 			}
 		}
@@ -272,6 +273,24 @@ class WCS_Template {
 	 */
 	public static function measurement_step( $value ): float {
 		return is_numeric( $value ) && is_finite( (float) $value ) && (float) $value > 0 ? (float) $value : 1.0;
+	}
+
+	/**
+	 * Resolve the initial measurement, using the minimum for an unset default.
+	 *
+	 * @param array<string, mixed> $side Measurement settings.
+	 * @return float
+	 */
+	public static function measurement_default( array $side ): float {
+		$min   = (float) absint( $side['min'] ?? $side['min_width'] ?? $side['min_height'] ?? 400 );
+		$max   = max( $min, (float) absint( $side['max'] ?? $side['max_width'] ?? $side['max_height'] ?? 2500 ) );
+		$value = $side['default'] ?? null;
+		if ( ! is_numeric( $value ) || ! is_finite( (float) $value ) ) {
+			return $min;
+		}
+		$step  = self::measurement_step( $side['step'] ?? 1 );
+		$steps = min( round( ( max( $min, min( $max, (float) $value ) ) - $min ) / $step ), floor( ( $max - $min ) / $step + 1e-9 ) );
+		return round( $min + $steps * $step, 10 );
 	}
 
 	/**

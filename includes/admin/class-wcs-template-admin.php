@@ -571,11 +571,12 @@ class WCS_Template_Admin {
 					continue;
 				}
 				$side_measurements[] = array(
-					'label' => $label,
-					'key'   => $key,
-					'min'   => absint( $side['min'] ?? $side['min_width'] ?? $side['min_height'] ?? 400 ),
-					'max'   => absint( $side['max'] ?? $side['max_width'] ?? $side['max_height'] ?? 2500 ),
-					'step'  => WCS_Template::measurement_step( $side['step'] ?? 1 ),
+					'label'   => $label,
+					'key'     => $key,
+					'min'     => absint( $side['min'] ?? $side['min_width'] ?? $side['min_height'] ?? 400 ),
+					'max'     => absint( $side['max'] ?? $side['max_width'] ?? $side['max_height'] ?? 2500 ),
+					'step'    => WCS_Template::measurement_step( $side['step'] ?? 1 ),
+					'default' => isset( $side['default'] ) && '' !== $side['default'] ? WCS_Template::measurement_default( $side ) : null,
 				);
 			}
 		}

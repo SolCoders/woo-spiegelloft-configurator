@@ -3938,7 +3938,7 @@
 
 .post-type-wcs_template .wcs-side-row {
 	display: grid;
-	grid-template-columns: minmax(160px, 1.8fr) minmax(120px, 1.2fr) repeat(3, minmax(75px, 0.7fr)) auto auto;
+	grid-template-columns: minmax(140px, 1.8fr) minmax(100px, 1.2fr) repeat(4, minmax(75px, 0.7fr)) auto auto;
 	align-items: end;
 	gap: 10px;
 	padding: 12px;
