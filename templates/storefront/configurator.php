@@ -36,6 +36,12 @@ foreach ( $steps as $step ) {
 	<input type="hidden" class="wcs-cart-endpoint" value="<?php echo esc_url( WC_AJAX::get_endpoint( 'wcs_add_to_cart' ) ); ?>">
 
 	<div class="wcs-configurator__panel">
+		<header class="wcs-configurator__header wcs-configurator__header--sticky-price">
+			<div class="wcs-configurator__header-total">
+				<span class="wcs-configurator__total-label"><?php esc_html_e( 'Gesamtpreis', 'woo-spiegelloft-configurator' ); ?></span>
+				<strong class="wcs-configurator__price"><?php echo wp_kses_post( wc_price( $base_price ) ); ?></strong>
+			</div>
+		</header>
 		<p class="wcs-configurator__notice">
 			<span><?php esc_html_e( 'Bitte beachten: Der Konfigurator dient nur zur visuellen Darstellung.', 'woo-spiegelloft-configurator' ); ?></span>
 		</p>

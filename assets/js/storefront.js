@@ -1,9 +1,12 @@
 (function ($) {
 	'use strict';
 
+	var currencySymbol = '';
+
 	function money(value) {
 		var formatted = Number(value || 0).toFixed(2);
-		return $('.woocommerce-Price-currencySymbol').first().text() + formatted;
+		currencySymbol = $('.woocommerce-Price-currencySymbol').first().text() || currencySymbol;
+		return currencySymbol + formatted;
 	}
 
 	function escapeHtml(value) {
@@ -111,6 +114,8 @@
 
 	function setPrice($wrap, total) {
 		var $prices = $wrap.find('.wcs-configurator__price, .wcs-configurator__footer-price');
+		var $priceHeader = $wrap.data('wcsPriceHeader');
+		if ($priceHeader) { $prices = $prices.add($priceHeader.find('.wcs-configurator__price')); }
 		var previous = parseFloat($wrap.data('current-total'));
 		var start = isNaN(previous) ? total : previous;
 		var duration = 1200;
@@ -216,6 +221,15 @@
 			}
 		});
 		var field = anchor.getBoundingClientRect();
+		var $configurator = $error.closest('.wcs-configurator');
+		var $priceHeader = $configurator.data('wcsPriceHeader') || $configurator.find('.wcs-configurator__header--sticky-price');
+		var priceHeader = $priceHeader[0];
+		if (priceHeader) {
+			var priceBounds = priceHeader.getBoundingClientRect();
+			if (priceBounds.bottom > 0 && priceBounds.top < bounds.bottom) {
+				bounds.top = Math.max(bounds.top, priceBounds.bottom + 8);
+			}
+		}
 		if (field.bottom < bounds.top || field.top > bounds.bottom || bounds.right <= bounds.left) {
 			return;
 		}
@@ -236,10 +250,58 @@
 	}
 
 	var popupPositionFrame;
+	function positionFixedPriceHeader($wrap, offset) {
+		var $header = $wrap.data('wcsPriceHeader');
+		if (!$header || !$header.length) { return; }
+		var $slot = $wrap.find('.wcs-configurator__price-slot');
+		var slot = $slot[0].getBoundingClientRect();
+		var panel = $wrap.find('.wcs-configurator__panel')[0];
+		var bottom = Math.min(window.innerHeight, panel.getBoundingClientRect().bottom);
+		// A theme or page builder may scroll the whole form inside its own container.
+		$slot.parents().each(function () {
+			if (this === document.body || this === document.documentElement) { return; }
+			if (/auto|scroll|hidden|clip/.test(window.getComputedStyle(this).overflowY)) {
+				var rect = this.getBoundingClientRect();
+				offset = Math.max(offset, rect.top + this.clientTop);
+				bottom = Math.min(bottom, rect.top + this.clientTop + this.clientHeight);
+			}
+		});
+		var height = $header.outerHeight();
+		if (slot.width && slot.top <= offset && bottom > offset + height) {
+			$slot.css('height', height);
+			$header.css({ top: offset, left: slot.left, width: slot.width, backgroundColor: window.getComputedStyle(panel).backgroundColor, fontFamily: window.getComputedStyle($wrap[0]).fontFamily });
+			// Escape overflow clipping and container-query containment around the form.
+			$header.addClass('is-fixed').appendTo(document.body);
+		} else if ($header.hasClass('is-fixed')) {
+			$header.removeClass('is-fixed').css({ top: '', left: '', width: '', backgroundColor: '', fontFamily: '' }).appendTo($slot);
+			$slot.css('height', '');
+		}
+	}
+
+	function updateStickyPriceOffset() {
+		var offset = 0;
+		var bars = [];
+		$('#wpadminbar, #masthead, .site-header, .elementor-location-header, .elementor-sticky--active, [data-sticky-header]').each(function () {
+			var style = window.getComputedStyle(this);
+			if (style.position !== 'fixed' && style.position !== 'sticky') { return; }
+			var rect = this.getBoundingClientRect();
+			if (rect.width && rect.height && rect.bottom > 0 && rect.bottom < window.innerHeight / 2) {
+				bars.push(rect);
+			}
+		});
+		bars.sort(function (a, b) { return a.top - b.top; }).forEach(function (rect) {
+			if (rect.top <= offset + 1 && rect.bottom > offset) { offset = rect.bottom; }
+		});
+		$('.wcs-configurator--compact-dropdown').each(function () {
+			positionFixedPriceHeader($(this), offset);
+		});
+	}
+
 	function schedulePopupPosition() {
 		if (popupPositionFrame) { return; }
 		popupPositionFrame = window.requestAnimationFrame(function () {
 			popupPositionFrame = null;
+			updateStickyPriceOffset();
 			$('.wcs-configurator .wcs-range-popup:visible').each(function () {
 				positionFieldPopup($(this));
 			});
@@ -870,6 +932,13 @@
 
 	$(function () {
 		$(window).on('resize.wcsPopup scroll.wcsPopup', schedulePopupPosition);
+		document.addEventListener('scroll', schedulePopupPosition, true);
+		$('.wcs-configurator--compact-dropdown .wcs-configurator__header--sticky-price').each(function () {
+			var $header = $(this);
+			$header.closest('.wcs-configurator').data('wcsPriceHeader', $header);
+			$header.wrap('<div class="wcs-configurator__price-slot"></div>');
+		});
+		updateStickyPriceOffset();
 		$(document).on('wcs:range-invalid', '.wcs-configurator input', function (event, violation) {
 			showDimensionRangeError($(this), violation.message || rangeMessage($(this), parseFloat(this.min), parseFloat(this.max)), violation.seconds);
 		});

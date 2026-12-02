@@ -273,8 +273,9 @@
 /* Reserve scrollbar space on desktop so hovering does not move the fields. */
 @media (hover: hover) and (pointer: fine) {
 	.wcs-configurator .wcs-configurator__content {
+		--wcs-scrollbar-thumb: transparent;
 		scrollbar-width: thin;
-		scrollbar-color: transparent transparent;
+		scrollbar-color: var(--wcs-scrollbar-thumb) transparent !important;
 	}
 
 	.wcs-configurator .wcs-configurator__content::-webkit-scrollbar {
@@ -283,16 +284,20 @@
 	}
 
 	.wcs-configurator .wcs-configurator__content::-webkit-scrollbar-thumb {
-		background: transparent;
+		background: var(--wcs-scrollbar-thumb) !important;
 		border-radius: 6px;
 	}
 
-	.wcs-configurator:hover .wcs-configurator__content {
-		scrollbar-color: #0a878c transparent;
+	.wcs-configurator .wcs-configurator__content::-webkit-scrollbar-track {
+		background: transparent !important;
 	}
 
-	.wcs-configurator:hover .wcs-configurator__content::-webkit-scrollbar-thumb {
-		background: #0a878c;
+	.wcs-configurator .wcs-configurator__content::-webkit-scrollbar-button {
+		display: none !important;
+	}
+
+	.wcs-configurator .wcs-configurator__content:hover {
+		--wcs-scrollbar-thumb: #0a878c;
 	}
 }
 
@@ -1769,10 +1774,6 @@
 	font-size: 30px !important;
 }
 
-.wcs-configurator--compact-dropdown .wcs-configurator__price {
-	display: none !important;
-}
-
 .wcs-configurator--compact-dropdown .wcs-configurator__price::after {
 	content: none;
 }
@@ -2308,4 +2309,54 @@
 	.wcs-configurator--compact-dropdown .wcs-step-option-group:has(.wcs-option-select--hidden-parent) .wcs-customer-field-target > .wcs-customer-field:first-child > select.wcs-customer-field-input {
 		grid-column: 1;
 	}
+}
+
+/* Match the panel surface, including when the header is pinned outside it. */
+.wcs-configurator .wcs-configurator__header--sticky-price,
+.wcs-configurator__header--sticky-price {
+	flex: 0 0 auto;
+	display: flex;
+	justify-content: flex-end;
+	padding: 6px 0;
+	background: inherit;
+	border-bottom: 1px solid #e5e1dc;
+}
+
+.wcs-configurator__header--sticky-price.is-fixed {
+	position: fixed;
+	z-index: 50;
+	margin: 0;
+	box-sizing: border-box;
+}
+
+.wcs-configurator__price-slot {
+	flex: 0 0 auto;
+	margin-bottom: 8px;
+}
+
+.wcs-configurator__header-total {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-end;
+	gap: 2px;
+	max-width: 100%;
+	text-align: right;
+}
+
+.wcs-configurator .wcs-configurator__header--sticky-price .wcs-configurator__price,
+.wcs-configurator__header--sticky-price .wcs-configurator__price {
+	display: block !important;
+	min-width: 0;
+	margin: 0;
+	padding: 0;
+	border: 0 !important;
+	background: transparent !important;
+	font-size: clamp(24px, 3.5vw, 30px) !important;
+	transform: none;
+}
+
+.wcs-configurator__total-label {
+	color: #585858;
+	font-size: 12px;
+	line-height: 1.35;
 }
